@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>교대근무 달력</title>
+<meta name="description" content="광고·로그인·구독 없는 교대근무 달력">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="교대달력">
+<style>:root{--ac:#C8102E;--ink:#1A1A1A;--sub:#5C5C5C;--ln:#DEDEDE;--bg2:#F2F2F2}*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;color-scheme:light}body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.45 "Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}main{max-width:560px;margin:0 auto;padding:0 12px 24px;padding:env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom))}.bar{display:flex;align-items:center;justify-content:space-between;height:52px}h1{white-space:nowrap;font-size:23px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}.nav{flex:none;display:flex;gap:4px}.nav button{height:40px;min-width:40px;border:1px solid #BDBDBD;border-radius:4px;font-weight:700}.nav .t{padding:0 10px}.bar2{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}#mine{color:var(--sub);text-align:left;min-height:36px;min-width:0}.lnk,#yr{color:var(--ac);font-weight:700;min-height:36px;white-space:nowrap;flex:none}body.ro #mine{pointer-events:none}#legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px;font-size:14px}#legend span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}#legend i{width:15px;height:15px;border:1px solid #BDBDBD;border-radius:2px}.sD{background:#FFF0B8;color:#5E4700}.sE{background:#D6E4F2;color:#1F3F63}.sN{background:#4A4A4A;color:#fff}.sG{background:#E3C58E;color:#4A3300}.sB{background:#DCEBDD;color:#23512A}.sO{background:#EFEFEF;color:var(--sub)}.sY{background:#F6E0E3;color:#8A1023}.sX{background:#fff;color:var(--sub);box-shadow:inset 0 0 0 1px #BDBDBD}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.grid>[class^=w]{text-align:center;font-size:14px;font-weight:700;padding:4px 0}.w0{color:#C62828}.w6{color:#1D5FA8}.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:56px;padding:7px 0 4px;border-radius:4px;line-height:1.2;min-width:0;width:100%}.c b{font-size:17px}.c span{font-size:13px;font-weight:500;margin-top:2px}.c i{font-style:normal;font-size:11px;font-weight:700;margin-top:1px}.c b.red{color:#C62828}.sN b.red{color:#FFB4A8}.c.today{border:3px solid var(--ac);margin:-2px;width:calc(100% + 4px);padding:6px 0 3px;z-index:1}.c em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:700;font-size:10px;line-height:14px;font-style:normal;padding:0 5px;border-radius:2px;white-space:nowrap}.c u{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--ac)}.cnt{color:var(--sub);margin:10px 0 0}.sub{color:var(--sub);font-size:13px;margin:6px 0}.eg{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg2);margin:0 0 6px;padding:2px 10px;font-size:14px}.warn{border:1px solid var(--ac);padding:8px 10px;margin:6px 0;font-size:14px;border-radius:4px}.now{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px;border-radius:4px;margin:4px 0}.now strong{font-size:24px;white-space:nowrap}</style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<div class="L">
+<div class="bar"><h1 id="ttl" aria-live="polite">교대근무 달력</h1><div class="nav"><button type="button" data-act="prev" aria-label="이전">‹</button><button type="button" class="t" data-act="today">오늘</button><button type="button" data-act="next" aria-label="다음">›</button></div></div>
+<div id="notice"></div>
+<div class="bar2"><button type="button" id="mine" data-act="pattern"></button><button type="button" id="yr" data-act="year"></button></div>
+<div id="legend"></div>
+<div id="cal"><noscript>이 달력은 자바스크립트가 켜져 있어야 보입니다.</noscript></div>
+</div>
+<div class="R">
+<div id="pay"></div>
+<div id="acts"><button type="button" class="main" data-act="ics">캘린더(.ics) 내보내기</button><button type="button" class="line" data-act="share">가족·연인에게 공유</button><button type="button" class="line" data-act="tools">근무표 도구</button></div>
+<div id="home" hidden><button type="button" class="main" data-act="home">내 근무표 만들기</button></div>
+<div id="prev"></div>
+<div class="foot"><b>광고 없음 · 로그인 없음</b><button type="button" class="lnk" data-act="more">백업과 초기화</button></div>
+</div>
+</main>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="bt" hidden><div id="box"></div></div>
+<div id="toast" role="status" hidden></div>
+<script>/* 교대근무 달력 — 핵심 계산 + 첫 화면. build.mjs가 index.html 안에 그대로 넣습니다. */
+var SC = (function () {
+  'use strict';
+  var DAY = 864e5, KEY = 'shift-calendar:v2', OLD = 'shift-calendar:v1'; /* 옛 저장값(v1)은 지우지 않고 읽기만 함 */
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 날짜: 시간대 영향을 받지 않도록 '달력 날짜 번호'로만 계산 ---------- */
+  function dn(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / DAY); }
+  function ymd(n) { var t = new Date(n * DAY); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+  function mod(a, b) { return ((a % b) + b) % b; }
+  function dow(n) { return mod(n + 4, 7); }
+  function days(y, m) { return dn(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - dn(y, m, 1); }
+  function today() { var t = new Date(); return dn(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  function p2(v) { return (v < 10 ? '0' : '') + v; }
+  function iso(n) { var a = ymd(n); return a[0] + '-' + p2(a[1]) + '-' + p2(a[2]); }
+  var MIN = dn(2000, 1, 1), MAX = dn(2099, 12, 31);
+  function parse(s) {
+    var r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s)); if (!r) return null;
+    var n = dn(+r[1], +r[2], +r[3]);
+    return n >= MIN && n <= MAX && iso(n) === s ? n : null;
+  }
+  var WD = '일월화수목금토';
+
+  /* ---------- 근무 유형 ---------- */
+  var T = {
+    D: { n: '주간', c: '주' }, E: { n: '오후', c: '오' }, N: { n: '야간', c: '야' },
+    G: { n: '당번', c: '당' }, B: { n: '비번', c: '비' }, O: { n: '휴무', c: '휴' }, Y: { n: '연차', c: '연' }, X: { n: '미정', c: '·' }
+  };
+  var ORDER = 'DENGBO', EXO = 'YDTEO';
+  var EX = { Y: '연차', D: '대근', T: '특근', E: '조퇴', O: '휴무' };
+  var PRESET = { DDNNBO: '주주야야비휴', DENO: '3교대 주·오·야·휴', GB: '당비(격일)' };
+  var ALL = 'DENGBOYX'; /* X = 패턴도 없고 직접 찍지도 않은 날 */
+  function isWork(s) { return 'DENG'.indexOf(s) >= 0; }
+
+  /* ---------- 공휴일·요율 기준표 (확인일 2026-12-24, 출처는 README) ---------- */
+  var HOL = {
+    2026: {
+      '1-1': '신정', '2-16': '설날 연휴', '2-17': '설날', '2-18': '설날 연휴', '3-1': '3·1절', '3-2': '대체공휴일(3·1절)',
+      '5-1': '노동절', '5-5': '어린이날', '5-24': '부처님오신날', '5-25': '대체공휴일(부처님오신날)', '6-3': '전국동시지방선거',
+      '6-6': '현충일', '7-17': '제헌절', '8-15': '광복절', '8-17': '대체공휴일(광복절)', '9-24': '추석 연휴', '9-25': '추석',
+      '9-26': '추석 연휴', '10-3': '개천절', '10-5': '대체공휴일(개천절)', '10-9': '한글날', '12-25': '성탄절'
+    },
+    2027: {
+      '1-1': '신정', '2-6': '설날 연휴', '2-7': '설날', '2-8': '설날 연휴', '2-9': '대체공휴일(설날)', '3-1': '3·1절',
+      '5-1': '노동절', '5-3': '대체공휴일(노동절)', '5-5': '어린이날', '5-13': '부처님오신날', '6-6': '현충일', '7-17': '제헌절',
+      '7-19': '대체공휴일(제헌절)', '8-15': '광복절', '8-16': '대체공휴일(광복절)', '9-14': '추석 연휴', '9-15': '추석',
+      '9-16': '추석 연휴', '10-3': '개천절', '10-4': '대체공휴일(개천절)', '10-9': '한글날', '10-11': '대체공휴일(한글날)',
+      '12-25': '성탄절', '12-27': '대체공휴일(성탄절)'
+    }
+  };
+  function hol(n) { var a = ymd(n), y = HOL[a[0]]; return (y && y[a[1] + '-' + a[2]]) || ''; }
+
+  /* ---------- 저장 데이터 ---------- */
+  function defPay() {
+    return {
+      ex: 1, mode: 'h', wage: 12000, salary: 2508000, hours: 209, five: 1,
+      work: { D: 8, E: 8, N: 8, G: 8 }, night: { D: 0, E: 0, N: 7, G: 7 },
+      mul: { ot: 1.5, night: 0.5, hol: 1.5, hol8: 2 }, rate: {}, taxfree: 0, ot: {}, slip: {}
+    };
+  }
+  function def() {
+    return {
+      v: 2, set: 0, id: '', segs: [{ from: MIN, pat: 'DDNNBO', base: dn(2026, 12, 1), pos: 0 }], hand: {}, ex: {}, pay: defPay(), crews: [],
+      al: { on: 0, lead: 60, t: {} }, opt: { pay: 0, crew: 0, restB: 1, leave: 0, lk: 1, lm: 3, holOff: 0 }
+    };
+  }
+  function num(v, lo, hi, d) { v = typeof v === 'number' ? v : NaN; return isFinite(v) && v >= lo && v <= hi ? v : d; }
+  function okPat(p) { return typeof p === 'string' && /^[DENGBO]{1,60}$/.test(p); }
+  function okHand(k, v) { /* 'YYYY-MM' → 날짜마다 한 글자, 안 찍은 날은 점 */
+    var a = /^(20\d{2})-(0[1-9]|1[0-2])$/.exec(k);
+    return !!a && typeof v === 'string' && v.length === days(+a[1], +a[2]) && /^[DENGBO.]+$/.test(v) && /[^.]/.test(v);
+  }
+  function obj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+  function cleanEx(e) {
+    e = obj(e); var o = {};
+    if (typeof e.t === 'string' && e.t.length === 1 && EXO.indexOf(e.t) >= 0) {
+      o.t = e.t;
+      if (e.t === 'D' || e.t === 'T') o.s = typeof e.s === 'string' && e.s.length === 1 && isWork(e.s) ? e.s : 'D';
+      if (e.t === 'D' || e.t === 'T' || e.t === 'E') { var h = num(e.h, 0, 24, null); if (h !== null) o.h = h; }
+    }
+    if (typeof e.m === 'string' && e.m.trim()) o.m = e.m.slice(0, 200);
+    return o.t || o.m ? o : null;
+  }
+  function clean(r) {
+    var s = def(), k, d0 = s.segs[0].base, sg; r = obj(r);
+    if (r.v === 1 && okPat(r.pat)) sg = [{ from: MIN, pat: r.pat, base: r.base, pos: r.pos }]; /* 첫 버전 저장값·백업 */
+    else if (r.v === 2 && Array.isArray(r.segs)) sg = r.segs.slice(0, 40); else return null;
+    s.segs = [];
+    sg.forEach(function (g) {
+      g = obj(g); if (g.pat !== '' && !okPat(g.pat)) return;
+      s.segs.push({ from: num(g.from, MIN, MAX, MIN) | 0, pat: g.pat, base: num(g.base, MIN, MAX, d0) | 0, pos: num(g.pos, 0, Math.max(0, g.pat.length - 1), 0) | 0 });
+    });
+    if (!s.segs.length) return null;
+    s.segs.sort(function (a, b) { return a.from - b.from; }); s.segs[0].from = MIN;
+    s.segs = s.segs.filter(function (g, i, a) { return i === a.length - 1 || a[i + 1].from !== g.from; });
+    s.set = r.set ? 1 : 0;
+    for (k in obj(r.hand)) if (okHand(k, r.hand[k])) s.hand[k] = r.hand[k];
+    s.id = /^[a-z0-9]{6,20}$/.test(r.id) ? r.id : '';
+    for (k in obj(r.ex)) if (parse(k) !== null) { var e = cleanEx(r.ex[k]); if (e) s.ex[k] = e; }
+    var p = obj(r.pay), q = s.pay;
+    q.ex = p.ex === 0 ? 0 : 1; q.mode = p.mode === 'm' ? 'm' : 'h'; q.five = p.five === 0 ? 0 : 1;
+    q.wage = num(p.wage, 0, 1e6, q.wage); q.salary = num(p.salary, 0, 1e8, q.salary);
+    q.hours = num(p.hours, 1, 400, 209); q.taxfree = num(p.taxfree, 0, 1e7, 0);
+    ['D', 'E', 'N', 'G'].forEach(function (x) {
+      q.work[x] = num(obj(p.work)[x], 0, 24, 8); q.night[x] = num(obj(p.night)[x], 0, 8, q.night[x]);
+    });
+    for (k in q.mul) q.mul[k] = num(obj(p.mul)[k], 0, 5, q.mul[k]);
+    ['np', 'hi', 'ltc', 'ei'].forEach(function (x) { var v = num(obj(p.rate)[x], 0, 20, null); if (v !== null) q.rate[x] = v; });
+    var tx = num(obj(p.rate).tax, 0, 1e8, null); if (tx !== null) q.rate.tax = tx;
+    for (k in obj(p.ot)) if (/^\d{4}-\d{2}$/.test(k)) { var h = num(p.ot[k], 0, 300, 0); if (h) q.ot[k] = h; }
+    for (k in obj(p.slip)) if (/^\d{4}-\d{2}$/.test(k)) {
+      var a = {}, b = obj(p.slip[k]);
+      ['gross', 'ot', 'night', 'hol', 'net'].forEach(function (x) { var v = num(b[x], 0, 1e8, null); if (v !== null) a[x] = v; });
+      if (Object.keys(a).length) q.slip[k] = a;
+    }
+    (Array.isArray(r.crews) ? r.crews : []).slice(0, 3).forEach(function (c) {
+      c = obj(c); if (!okPat(c.pat)) return;
+      s.crews.push({ n: String(c.n == null ? '' : c.n).slice(0, 10), pat: c.pat, base: num(c.base, MIN, MAX, d0) | 0, pos: num(c.pos, 0, c.pat.length - 1, 0) | 0 });
+    });
+    var o = obj(r.opt); s.opt = { pay: o.pay ? 1 : 0, crew: o.crew ? 1 : 0, restB: o.restB === 0 ? 0 : 1, leave: o.leave ? 1 : 0, lk: o.lk === 2 ? 2 : 1, lm: [3, 6, 12].indexOf(o.lm) >= 0 ? o.lm : 3, holOff: o.holOff ? 1 : 0 };
+    var al = obj(r.al); s.al.on = al.on ? 1 : 0; s.al.lead = [0, 30, 60, 90, 120, 180].indexOf(al.lead) >= 0 ? al.lead : 60;
+    'DENG'.split('').forEach(function (c) { var v = obj(al.t)[c]; if (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) s.al.t[c] = v; });
+    return s;
+  }
+  var app = { st: null, view: null, y: 0, m: 0, year: false, badLink: false, saveFail: false, hooks: [] };
+  function read(k) { try { var t = localStorage.getItem(k); return t ? clean(JSON.parse(t)) : null; } catch (e) { return null; } }
+  function load() { return read(KEY) || read(OLD) || def(); }
+  function save() {
+    if (app.view) return false; /* 공유 링크를 보는 중에는 절대 저장하지 않음 */
+    if (!app.st.id) app.st.id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    try { localStorage.setItem(KEY, JSON.stringify(app.st)); app.saveFail = false; } catch (e) { app.saveFail = true; }
+    return !app.saveFail;
+  }
+
+  /* ---------- 근무 계산 ---------- */
+  function seg(st, n) { var i = st.segs.length - 1; while (i > 0 && st.segs[i].from > n) i--; return st.segs[i]; }
+  function at(c, n) { if (c.segs) c = seg(c, n); return c.pat ? c.pat.charAt(mod(n - c.base + c.pos, c.pat.length)) : 'X'; }
+  function ym(y, m) { return y + '-' + p2(m); }
+  function handAt(st, n) { var a = ymd(n), t = st.hand[ym(a[0], a[1])], c = t ? t.charAt(a[2] - 1) : '.'; return c === '.' ? '' : c; }
+  function setHand(st, n, c) {
+    var a = ymd(n), k = ym(a[0], a[1]), t = st.hand[k] || new Array(days(a[0], a[1]) + 1).join('.');
+    t = t.slice(0, a[2] - 1) + (c || '.') + t.slice(a[2]); if (/[^.]/.test(t)) st.hand[k] = t; else delete st.hand[k];
+  }
+  function org(st, n) { return handAt(st, n) || at(st, n); } /* 예외를 얹기 전 근무: 직접 찍은 것이 패턴보다 먼저 */
+  function eff(st, n) {
+    var b = org(st, n), e = st.ex[iso(n)] || {}, s = b;
+    if (e.t === 'Y') s = 'Y'; else if (e.t === 'O') s = 'O';
+    else if (e.t === 'D') s = e.s; else if (e.t === 'T') s = isWork(b) ? b : e.s;
+    return { b: b, s: s, t: e.t || '', h: e.h, m: e.m || '' };
+  }
+  function counts(st, y, m) {
+    var c = {}, a = dn(y, m, 1), i, L = days(y, m), s;
+    for (i = 0; i < L; i++) { s = eff(st, a + i).s; c[s] = (c[s] || 0) + 1; }
+    return c;
+  }
+  function exHours(p, e) { /* 특근·대근·조퇴 시간의 기본값 */
+    if (e.h !== undefined) return e.h;
+    if (e.t === 'E' || (e.t === 'T' && isWork(e.b))) return 2;
+    return p.work[e.s] || 8;
+  }
+
+  /* ---------- 예상 급여(세전) ---------- */
+  function pay(st, y, m) {
+    var p = st.pay, w = p.mode === 'h' ? p.wage : p.salary / p.hours, a = dn(y, m, 1), L = days(y, m), i;
+    var nightD = 0, nightH = 0, otH = 0, exH = 0, exD = 0, h1 = 0, h2 = 0, hd = [], cut = 0;
+    for (i = 0; i < L; i++) {
+      var e = eff(st, a + i), s = e.s; if (!isWork(s)) continue;
+      var H = p.work[s], early = 0, isEx = false, off = !isWork(e.b), nh = p.night[s], add = 0;
+      if (off) { H = exHours(p, e); isEx = true; nh = Math.min(nh, H); }
+      else if (e.t === 'T') add = exHours(p, e);
+      else if (e.t === 'E') { early = Math.min(H, exHours(p, e)); nh = Math.max(0, nh - early); }
+      var full = H; H = H - early + add;
+      if (nh > 0) { nightD++; nightH += nh; }
+      if (hol(a + i) && p.mul.hol > 0) { h1 += Math.min(H, 8); h2 += Math.max(0, H - 8); hd.push(m + '/' + (i + 1)); }
+      else if (isEx) { exH += H; exD++; }
+      else { otH += Math.max(0, H - 8); cut += Math.max(0, early - Math.max(0, full - 8)); if (add && full < 8) otH += Math.min(add, 8 - full); }
+    }
+    var key = y + '-' + p2(m), man = p.ot[key] || 0; otH += man;
+    var R = function (v) { return Math.floor(v + 1e-6); }, f = function (v) { return String(Math.round(v * 100) / 100); };
+    var rows = [], won = function (v) { return v.toLocaleString('ko-KR'); };
+    rows.push(p.mode === 'h'
+      ? { k: 'base', n: '기본급', d: '시급 ' + won(p.wage) + '원 × ' + f(p.hours) + '시간', v: R(p.wage * p.hours) }
+      : { k: 'base', n: '기본급', d: '월급 (통상시급 약 ' + won(R(w)) + '원)', v: R(p.salary) });
+    if (nightH) rows.push({ k: 'night', n: '야간 수당', d: nightD + '일' + (nightH === nightD * p.night.N ? ' × ' + f(p.night.N) + '시간' : ' ' + f(nightH) + '시간') + ' × ' + f(p.mul.night) + '배', v: R(nightH * w * p.mul.night) });
+    if (hd.length) rows.push({ k: 'hol', n: '휴일 수당', d: (hd.length === 1 ? hd[0] : hd.length + '일') + ' ' + f(h1) + '시간 × ' + f(p.mul.hol) + '배' + (h2 ? ' + ' + f(h2) + '시간 × ' + f(p.mul.hol8) + '배' : ''), v: R(h1 * w * p.mul.hol + h2 * w * p.mul.hol8) });
+    if (otH) rows.push({ k: 'ot', n: '연장 수당', d: f(otH) + '시간 × ' + f(p.mul.ot) + '배', v: R(otH * w * p.mul.ot) });
+    if (exH) rows.push({ k: 'ot', n: '대근·특근', d: exD + '일 ' + f(exH) + '시간 × ' + f(p.mul.ot) + '배', v: R(exH * w * p.mul.ot) });
+    if (cut) rows.push({ k: 'cut', n: '조퇴 차감', d: f(cut) + '시간 × 시급', v: -R(cut * w) });
+    var total = 0, extra = 0, by = { base: 0, night: 0, hol: 0, ot: 0, cut: 0 };
+    rows.forEach(function (r) { total += r.v; by[r.k] += r.v; if (r.k !== 'base' && r.k !== 'cut') extra += r.v; });
+    return { rows: rows, total: total, extra: extra, by: by, hourly: w };
+  }
+
+  /* ---------- 공유 링크: 패턴·기준일·예외만, 비트로 줄여 base64url ---------- */
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function b64e(b) {
+    var o = '', i, n; for (i = 0; i < b.length; i += 3) {
+      n = b[i] << 16 | (b[i + 1] || 0) << 8 | (b[i + 2] || 0);
+      o += B64[n >> 18] + B64[n >> 12 & 63] + (i + 1 < b.length ? B64[n >> 6 & 63] : '') + (i + 2 < b.length ? B64[n & 63] : '');
+    } return o;
+  }
+  function b64d(s) {
+    if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) return null;
+    var o = [], v = 0, bits = 0, i; for (i = 0; i < s.length; i++) { v = (v << 6 | B64.indexOf(s[i])) & 0xffffff; bits += 6; if (bits >= 8) { bits -= 8; o.push(v >> bits & 255); } }
+    return o;
+  }
+  function crc(b, L) { var c = 0xffff, i, j; for (i = 0; i < L; i++) { c ^= b[i] << 8; for (j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1 ^ 0x1021) & 0xffff : c << 1 & 0xffff; } return c; }
+  var HC = '.' + ORDER, EXMAX = 1000;
+  function encode(st, from) { /* 조 변경과 직접 찍은 달이 없으면 첫 버전과 같은 형식(1), 있으면 형식 2 */
+    var two = st.segs.length > 1 || !st.segs[0].pat || Object.keys(st.hand).length > 0, b = [two ? 2 : 1], pv = MIN;
+    var v = function (n) { while (n > 127) { b.push(n & 127 | 128); n >>>= 7; } b.push(n); };
+    if (two) v(st.segs.length);
+    st.segs.forEach(function (g) {
+      if (two) v(g.from - MIN);
+      v(g.base - MIN); b.push(g.pat.length, g.pos);
+      for (var i = 0; i < g.pat.length; i += 2) b.push(ORDER.indexOf(g.pat[i]) << 4 | (g.pat[i + 1] ? ORDER.indexOf(g.pat[i + 1]) : 0));
+    });
+    if (two) {
+      var hs = Object.keys(st.hand).filter(function (k) { return from == null || parse(k + '-' + p2(st.hand[k].length)) >= from; }).sort().slice(0, 60);
+      v(hs.length);
+      hs.forEach(function (k) { /* 하루 3비트: 한 달 12바이트 */
+        v((+k.slice(0, 4) - 2000) * 12 + +k.slice(5) - 1); var x = 0, n = 0;
+        st.hand[k].split('').forEach(function (c) { x = x << 3 | HC.indexOf(c); n += 3; if (n >= 8) { n -= 8; b.push(x >> n & 255); x &= (1 << n) - 1; } });
+        if (n) b.push(x << 8 - n & 255);
+      });
+    }
+    var ks = Object.keys(st.ex).filter(function (k) { return st.ex[k].t && (from == null || parse(k) >= from); }).sort().slice(0, two ? EXMAX : 400);
+    v(ks.length);
+    ks.forEach(function (k) { var n = parse(k), e = st.ex[k]; v(n - pv); pv = n; b.push(EXO.indexOf(e.t) << 3 | (e.s ? ORDER.indexOf(e.s) : 0)); });
+    var c = crc(b, b.length); b.push(c >> 8, c & 255); return b64e(b);
+  }
+  function decode(s) {
+    if (typeof s !== 'string' || s.length > 6000) return null;
+    var b = b64d(s), i = 1, bad = false; if (!b || b.length < 8 || (b[0] !== 1 && b[0] !== 2) || b64e(b) !== s) return null;
+    var two = b[0] === 2, E = b.length - 2; if ((b[E] << 8 | b[E + 1]) !== crc(b, E)) return null;
+    var g = function () { if (i >= E) { bad = true; return 0; } return b[i++]; };
+    var v = function () { var n = 0, sh = 0, x; do { x = g(); n |= (x & 127) << sh; sh += 7; } while (x & 128 && sh < 28 && !bad); return n; };
+    var st = def(), j, x, q, n, d, last = -1, sn = two ? v() : 1; st.set = 1; st.segs = []; if (sn < 1 || sn > 40) return null;
+    for (q = 0; q < sn; q++) {
+      var o = { from: MIN + (two ? v() : 0), base: MIN + v() }, L = g(), p = ''; o.pos = g();
+      if (bad || L > 60 || (L ? o.pos >= L : !two || o.pos) || o.base > MAX || o.from > MAX || o.from <= last || (!q && o.from !== MIN)) return null;
+      for (j = 0; j < L; j += 2) { x = g(); p += ORDER[x >> 4] || '?'; if (j + 1 < L) p += ORDER[x & 15] || '?'; }
+      if (L && !okPat(p)) return null; o.pat = p; last = o.from; st.segs.push(o);
+    }
+    if (two) {
+      n = v(); if (n > 60) return null;
+      for (q = 0; q < n && !bad; q++) {
+        x = v(); if (x > 1199) return null;
+        var yy = 2000 + Math.floor(x / 12), mm = x % 12 + 1, t = '', w = 0, bt = 0;
+        for (j = days(yy, mm); j > 0; j--) { if (bt < 3) { w = w << 8 | g(); bt += 8; } bt -= 3; t += HC[w >> bt & 7]; w &= (1 << bt) - 1; }
+        if (!okHand(ym(yy, mm), t)) return null; st.hand[ym(yy, mm)] = t;
+      }
+    }
+    n = v(); d = MIN; if (n > (two ? EXMAX : 400)) return null;
+    for (j = 0; j < n && !bad; j++) { d += v(); x = g(); var et = EXO[x >> 3], es = ORDER[x & 7]; if (d > MAX || !et || !es) return null; st.ex[iso(d)] = cleanEx({ t: et, s: es }); }
+    return bad || i !== E ? null : st;
+  }
+
+  /* ---------- 화면 그리기: 글자는 전부 텍스트 노드로만 넣음 ---------- */
+  function h(tag, a) {
+    var e = document.createElement(tag), i, k;
+    for (k in a || {}) if (a[k] !== null && a[k] !== undefined && a[k] !== false) { if (k === 'class') e.className = a[k]; else if (k === 'value') e.value = a[k]; else if (k === 'checked') e.checked = !!a[k]; else e.setAttribute(k, a[k] === true ? '' : a[k]); }
+    for (i = 2; i < arguments.length; i++) put(e, arguments[i]);
+    return e;
+  }
+  function put(e, c) { if (Array.isArray(c)) c.forEach(function (x) { put(e, x); }); else if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); }
+  function fill(e) { while (e.firstChild) e.removeChild(e.firstChild); for (var i = 1; i < arguments.length; i++) put(e, arguments[i]); return e; }
+  function won(v) { return (v < 0 ? '-' : '') + Math.abs(v).toLocaleString('ko-KR') + '원'; }
+  function patName(p) { return !p ? '직접 찍기' : PRESET[p] || (p.length <= 8 ? p.split('').map(function (c) { return T[c].c; }).join('') : '직접 만든 ' + p.length + '일 주기'); }
+  function cur() { return app.view || app.st; }
+  function countText(c) { return ALL.split('').filter(function (k) { return c[k]; }).map(function (k) { return T[k].n + ' ' + c[k] + '일'; }).join(' · '); }
+  function mark(e) { return e.t && e.t !== 'Y' ? (e.t === 'O' ? '변경' : EX[e.t]) : ''; }
+
+  function cell(st, n, td, ro) {
+    var e = eff(st, n), a = ymd(n), hn = hol(n), red = hn || dow(n) === 0, mk = mark(e), is = n === td;
+    var crew = !ro && st.opt.crew && st.crews.length ? st.crews : null;
+    var rest = crew && restAll(st, n);
+    var lab = a[1] + '월 ' + a[2] + '일 ' + WD[dow(n)] + '요일' + (is ? ' 오늘' : '') + ', ' + T[e.s].n + (mk ? ' ' + mk : '') + (hn ? ', ' + hn : '') + (e.m && !ro ? ', 메모 있음' : '') + (rest ? ', 같이 쉬는 날' : '');
+    return h(ro ? 'div' : 'button', { type: ro ? null : 'button', class: 'c s' + e.s + (is ? ' today' : '') + (rest ? ' rest' : ''), 'data-act': ro ? null : 'day', 'data-n': ro ? null : n, 'aria-label': lab, role: ro ? 'img' : null },
+      h('b', { class: red ? 'red' : null }, a[2]), h('span', null, e.s === 'X' ? '' : T[e.s].n), mk && h('i', null, mk),
+      is && h('em', null, '오늘'), e.m && !ro && h('u', null),
+      crew && h('s', null, crew.map(function (c) { var x = at(c, n); return h('q', { class: 's' + x }, T[x].c); })));
+  }
+  function isRest(s, st) { return s === 'O' || s === 'Y' || (s === 'B' && st.opt.restB); }
+  function restAll(st, n) { return isRest(eff(st, n).s, st) && st.crews.every(function (c) { return isRest(at(c, n), st); }); }
+
+  function grid(st, y, m, td, ro) {
+    var a = dn(y, m, 1), i, L = days(y, m), g = h('div', { class: 'grid' });
+    for (i = 0; i < 7; i++) put(g, h('div', { class: 'w' + i, 'aria-hidden': 'true' }, WD[i]));
+    for (i = dow(a); i > 0; i--) put(g, h('div'));
+    for (i = 0; i < L; i++) put(g, cell(st, a + i, td, ro));
+    return g;
+  }
+  function yearGrid(st, y, td) {
+    var g = h('div', { class: 'year' }), m, tot = {}, t = ymd(td);
+    for (m = 1; m <= 12; m++) {
+      var c = counts(st, y, m), k; for (k in c) tot[k] = (tot[k] || 0) + c[k];
+      put(g, h('button', { type: 'button', class: 'mcard' + (t[0] === y && t[1] === m ? ' today' : ''), 'data-act': 'month', 'data-m': m, 'aria-label': y + '년 ' + m + '월, ' + countText(c) },
+        h('b', null, m + '월'), h('span', null, ALL.split('').filter(function (k) { return c[k]; }).map(function (k) { return h('q', { class: 's' + k }, T[k].c + ' ' + c[k]); }))));
+    }
+    return [g, h('p', { class: 'cnt' }, y + '년 합계  ' + countText(tot))];
+  }
+
+  function render() {
+    var st = cur(), ro = !!app.view, td = today(), y = app.y, m = app.m, c = counts(st, y, m), t = eff(st, td), a = ymd(td);
+    var ma = dn(y, m, 1), mz = ma + days(y, m) - 1, sg = seg(st, app.year ? td : td >= ma && td <= mz ? td : mz);
+    var chg = app.year ? [] : st.segs.filter(function (g, i) { return i && g.from >= ma && g.from <= mz; });
+    document.body.className = ro ? 'ro' : '';
+    $('ttl').textContent = app.year ? y + '년' : y + '년 ' + m + '월';
+    $('mine').textContent = (ro ? '받은 근무표: ' : '내 근무: ') + patName(sg.pat);
+    $('yr').textContent = app.year ? '월간 보기' : '연간 보기';
+    fill($('notice'),
+      app.badLink && h('p', { class: 'warn' }, '공유 링크가 잘렸거나 손상되어 열 수 없습니다. 보낸 분께 링크를 다시 받아 주세요.'),
+      app.saveFail && h('p', { class: 'warn' }, '이 브라우저에서는 저장이 되지 않습니다. 창을 닫으면 바꾼 내용이 사라집니다.'),
+      ro && h('div', { class: 'now s' + t.s }, h('span', null, a[1] + '월 ' + a[2] + '일 ' + WD[dow(td)] + '요일'), h('strong', null, '오늘 ' + (t.s === 'X' ? '근무 미정' : T[t.s].n) + (mark(t) && t.t !== 'O' ? ' (' + mark(t) + ')' : ''))),
+      ro && h('p', { class: 'sub' }, '읽기 전용입니다. 이 화면은 내 근무표를 바꾸지 않습니다.'),
+      !ro && !st.set && h('p', { class: 'eg' }, '지금은 예시 근무표입니다.', h('button', { type: 'button', class: 'lnk', 'data-act': 'pattern' }, '내 근무로 바꾸기')));
+    var used = {}; sg.pat.split('').forEach(function (k) { used[k] = 1; }); for (var k in c) used[k] = 1;
+    fill($('legend'), ALL.split('').filter(function (k) { return used[k] && k !== 'X'; }).map(function (k) { return h('span', null, h('i', { class: 's' + k }), T[k].n); }));
+    fill($('cal'), app.year ? yearGrid(st, y, td) : [grid(st, y, m, td, ro), h('p', { class: 'cnt' }, countText(c)), chg.map(function (g) { var x = ymd(g.from); return h('p', { class: 'sub' }, x[1] + '월 ' + x[2] + '일부터 ' + (g.pat ? patName(g.pat) + ' 근무로 바뀝니다.' : '근무를 직접 찍습니다.')); }), !HOL[y] && h('p', { class: 'sub' }, y + '년 공휴일은 아직 들어 있지 않아 빨간 날과 휴일 수당에 반영되지 않습니다.')]);
+    if (!ro) {
+      var r = pay(st, y, m), only = r.rows.every(function (x) { return x.k !== 'ot'; });
+      fill($('pay'), app.year ? null : [
+        h('div', { class: 'ph' }, h('span', null, st.pay.ex ? '예시 시급으로 계산한 금액입니다.' : '[추정] 입력한 조건으로 계산했습니다.'), h('button', { type: 'button', class: 'lnk', 'data-act': 'paycfg' }, st.pay.ex ? '내 급여 입력' : '급여 조건')),
+        r.rows.map(function (x) { return h('div', { class: 'pr' }, h('b', null, x.n), h('span', null, x.d), h('strong', null, won(x.v))); }),
+        h('div', { class: 'pr sum' }, h('b', null, only ? '야간·휴일 수당 합계' : '수당 합계'), h('strong', null, won(r.extra))),
+        h('div', { class: 'tot' }, h('div', null, h('b', null, m + '월 예상 급여 [추정]'), h('span', null, '세금 떼기 전')), h('strong', null, won(r.total))),
+        h('p', { class: 'est' }, '[추정] 법정 기준과 다를 수 있음, 참고용')]);
+    }
+    app.hooks.forEach(function (f) { f(); });
+  }
+  function route() {
+    var r = /^#s=(.*)$/.exec(location.hash || '');
+    app.view = r ? decode(r[1]) : null; app.badLink = !!r && !app.view;
+    var a = ymd(today()); app.y = a[0]; app.m = a[1]; app.year = false;
+  }
+  function start() { app.st = load(); route(); render(); }
+
+  return {
+    app: app, T: T, EX: EX, ORDER: ORDER, PRESET: PRESET, HOL: HOL, KEY: KEY, WD: WD, MIN: MIN, MAX: MAX, $: $, h: h, fill: fill, put: put, won: won,
+    dn: dn, ymd: ymd, dow: dow, days: days, today: today, iso: iso, parse: parse, p2: p2, mod: mod, isWork: isWork, hol: hol, def: def, defPay: defPay, clean: clean, cleanEx: cleanEx,
+    load: load, save: save, at: at, eff: eff, counts: counts, exHours: exHours, pay: pay, encode: encode, decode: decode, mark: mark, patName: patName, isRest: isRest, restAll: restAll,
+    grid: grid, render: render, route: route, start: start, cur: cur, okPat: okPat, countText: countText, seg: seg, org: org, handAt: handAt, setHand: setHand, ym: ym, OLD: OLD, ALL: ALL
+  };
+})();
+
+SC.start();</script>
+<script src="app.js"></script>
+</body>
+</html>
